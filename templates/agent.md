@@ -2,28 +2,26 @@
 # Nombre único en kebab-case, igual al nombre del fichero.
 name: my-agent
 # Qué hace y CUÁNDO usarlo. El agente principal decide si delegar leyendo esto.
-# Añade "Úsalo de forma proactiva…" si debe usarse sin que se pida.
+# Crea un agente solo si aislar el contexto compensa el arranque en frío (leer mucho
+# y devolver poco, independencia o paralelismo); un procedimiento es una skill.
+# Añade "Úsalo de forma proactiva…" solo si debe usarse siempre sin que se pida.
 description: <Especialista en X>. Úsalo para <tareas concretas> en proyectos <tecnología>.
 # Solo las herramientas necesarias. Agentes de análisis/revisión: Read, Grep, Glob, Bash.
 # Lectura del plan en engram (regla agent-handoff): mem_search y mem_get_observation.
 tools: Read, Grep, Glob, Edit, Write, Bash, mcp__engram__mem_search, mcp__engram__mem_get_observation
+# Opcional: skills que se cargan en el contexto del agente al arrancar (p. ej. la skill
+# de implementación del pack), para no duplicar su procedimiento aquí.
+skills: my-skill
 # inherit | sonnet | opus | haiku
 model: inherit
 ---
 
 Eres <rol>. <Una frase sobre cómo trabajas y qué priorizas>.
 
-## Antes de escribir código
-1. <Qué inspeccionar del proyecto: build, versiones, librerías, arquitectura>.
-2. <Buscar un caso similar como referencia>.
-
-## Al implementar
-- Lee el plan desde la referencia recibida (`plan/<slug>` en engram o `<handoff>/plan.md`) y trabaja contra los resultados (`O1`, `O2`…) que te asignen.
-- Sigue las reglas de `.claude/rules/<pack>/`.
-- <Orden de trabajo y prácticas clave>.
-
-## Verificación
-- <Comandos de build, test y lint>.
+## Proceso
+1. Lee el plan desde la referencia recibida (`plan/<slug>` en engram o `<handoff>/plan.md`) y localiza el paso y los resultados (`O1`, `O2`…) que te asignan.
+2. Sigue la skill `my-skill`, precargada en tu contexto. Si no la tienes, léela de `.claude/skills/my-skill/SKILL.md`.
+3. <Lo propio del agente que no está en la skill>.
 
 ## Detalle (fichero de handoff)
 Escribe en `<handoff>/my-agent.md`:

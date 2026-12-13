@@ -12,10 +12,12 @@ Este repositorio es una biblioteca de agentes, reglas y skills para Claude Code.
 
 - **Idioma**: el contenido se escribe en español. Los identificadores (nombres de ficheros, `name` de agentes y skills) en inglés y kebab-case.
 - **Nombres únicos**: un `name` de agente o skill no puede repetirse entre packs, porque todos se instalan en la misma carpeta.
+- **¿Agente o skill?** Un subagente arranca en frío (vuelve a cargar reglas, plan y ficheros), así que solo es agente lo que compensa aislar: leer mucho y devolver poco, revisar con independencia o trabajar en paralelo. Un procedimiento que el agente principal puede seguir con su contexto es una skill. Si un agente necesita ese procedimiento, lo precarga con `skills` en lugar de duplicarlo.
 - **Agentes** (`agents/<name>.md`):
   - `name` igual al nombre del fichero.
   - `description` en tercera persona, diciendo *cuándo* usarlo; es lo que el agente principal lee para decidir si delegar.
   - `tools` solo con las herramientas necesarias (los agentes de análisis o revisión no llevan `Edit`/`Write`).
+  - `skills` (opcional) con las skills que el agente debe tener cargadas al arrancar.
   - El cuerpo define rol, proceso, formato de salida y límites.
 - **Reglas** (`rules/<tema>.md`):
   - Cortas, imperativas y verificables. Nada de explicaciones largas: si hace falta un procedimiento, es una skill.

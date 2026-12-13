@@ -6,9 +6,9 @@ Biblioteca de **agentes especializados**, **reglas** y **skills** para [Claude C
 
 | Pieza | Qué es | Dónde se instala | Cuándo se usa |
 |-------|--------|------------------|---------------|
-| **Agente** (subagent) | Especialista con su propio prompt, herramientas y contexto aislado. | `.claude/agents/<nombre>.md` | El agente principal le delega tareas, automáticamente según su `description` o cuando se le pide explícitamente. |
+| **Agente** (subagent) | Especialista con su propio prompt, herramientas y contexto aislado. Arranca en frío, así que solo compensa para leer mucho y devolver poco, para revisar con independencia o para paralelizar. | `.claude/agents/<nombre>.md` | El agente principal le delega tareas, automáticamente según su `description` o cuando se le pide explícitamente. |
 | **Regla** | Instrucciones que siempre se cumplen. Pueden aplicarse a todo o solo a ciertos ficheros (`paths`). | `.claude/rules/<pack>/<regla>.md` | Se cargan como memoria del proyecto; las que tienen `paths` solo cuando se trabaja con ficheros que coinciden. |
-| **Skill** | Flujo de trabajo paso a paso para un tipo de tarea. | `.claude/skills/<nombre>/SKILL.md` | Bajo demanda: `/<nombre>` o cuando Claude detecta que aplica. |
+| **Skill** | Flujo de trabajo paso a paso para un tipo de tarea. Se ejecuta en el contexto del agente principal y solo carga su `description` hasta que se usa. | `.claude/skills/<nombre>/SKILL.md` | Bajo demanda: `/<nombre>` o cuando Claude detecta que aplica. |
 
 ## Estructura
 
@@ -37,9 +37,9 @@ rem-ai/
 | Pack | Agentes | Reglas | Skills |
 |------|---------|--------|--------|
 | `core` | `architect`, `code-reviewer`, `test-engineer`, `outcome-verifier` | `agent-workflow`, `agent-handoff`, `tech-stack`, `language`, `git-workflow`, `ci-cd`, `code-quality` | `feature-workflow`, `odd-cycle`, `tdd-cycle`, `new-project`, `tech-decision`, `github-ci-setup` |
-| `java-spring` | `spring-backend-dev` | `stack`, `java`, `spring-boot`, `hexagonal-ddd`, `testing-java` | — |
-| `kotlin-compose` | `android-compose-dev` | `stack`, `kotlin`, `jetpack-compose` | — |
-| `typescript` | `frontend-dev` | `stack`, `typescript`, `react`, `web-frontend` | — |
+| `java-spring` | `spring-backend-dev` | `stack`, `java`, `spring-boot`, `hexagonal-ddd`, `testing-java` | `spring-implement` |
+| `kotlin-compose` | `android-compose-dev` | `stack`, `kotlin`, `jetpack-compose` | `compose-implement` |
+| `typescript` | `frontend-dev` | `stack`, `typescript`, `react`, `web-frontend` | `frontend-implement` |
 | `postgresql` | — | `postgresql` | — |
 | `docker` | — | `docker` | — |
 
@@ -149,15 +149,39 @@ Si creaste el comando con `setup --bin-dir <dir>`, pasa también `--bin-dir <dir
 El pack `core` define un flujo de trabajo por defecto (regla `agent-workflow` y skill `/feature-workflow`), guiado por resultados (**Outcome-Driven Development**, skill `/odd-cycle`):
 
 ```
-Petición ──► architect ──────────► rama ──► agente especialista ──► test-engineer ──► outcome-verifier ──► code-reviewer ──► commits + PR
-             (resultados O1…On          (spring-backend-dev,     (tests por         (evidencia por      (revisión)       (sección
-              + plan, acordados          android-compose-dev,     resultado)         resultado)                           "Outcomes")
-              con el usuario)            frontend-dev…)                                   │
-                                              ▲                                           │
-                                              └──────────── resultado NO CUMPLIDO ────────┘
+Petición
+  │
+  ▼
+Resultados O1…On ── acordados con el usuario (/odd-cycle)
+  │
+  ▼
+Plan ── inline, o architect si hay que explorar mucho código
+  │
+  ▼
+Rama
+  │
+  ▼
+Implementación + tests ◄──────────────────────────┐ el agente principal corrige
+  │  (skill del pack: /spring-implement…)         │ NO CUMPLIDO y hallazgos
+  ▼                                               │ críticos o importantes
+outcome-verifier ∥ code-reviewer (en paralelo) ───┘
+  │
+  ▼
+Commits + PR (sección "Outcomes")
 ```
 
-Los agentes no se pasan el plan copiado: el `architect` lo guarda en engram (`plan/<slug>`) y el `outcome-verifier` deja ahí la verificación (`verification/<slug>`). El detalle efímero (salida de tests, hallazgos) va a `.git/rem-ai/handoff/<slug>/`, y cada agente responde al orquestador con un bloque corto con el veredicto de cada resultado (regla `agent-handoff`). Así el orquestador delega con una referencia y no gasta contexto en informes completos.
+**El agente principal hace el trabajo y delega por excepción.** Cada subagente arranca en frío: vuelve a cargar reglas, plan y ficheros antes de empezar, y lo que aprende se pierde al terminar. Por eso solo se delega donde aislar el contexto compensa:
+
+| Subagente | Cuándo | Por qué compensa |
+|-----------|--------|------------------|
+| `architect` | Diseños que exigen explorar muchos módulos o código desconocido | Lee mucho y devuelve un plan corto |
+| `outcome-verifier`, `code-reviewer` | Siempre, en paralelo, al terminar de implementar | Independencia: quien implementa no se verifica ni se revisa a sí mismo |
+| Especialistas (`spring-backend-dev`, `frontend-dev`…) | Pasos independientes que pueden ir en paralelo | Paralelismo; usan la misma skill de implementación que el agente principal |
+| `test-engineer` | Reproducir un bug o cubrir resultados sin test | Trabajo acotado y autocontenido |
+
+Acordar resultados, planificar los diseños evidentes, implementar con sus tests y corregir lo que señalen la verificación o la revisión lo hace el agente principal, que ya tiene el contexto. El conocimiento de cada tecnología está en las reglas del pack (se cargan solas por `paths`) y su procedimiento en la skill de implementación del pack.
+
+Los subagentes no se pasan el plan copiado: se guarda en engram (`plan/<slug>`) y el `outcome-verifier` deja ahí la verificación (`verification/<slug>`). El detalle efímero (salida de tests, hallazgos) va a `.git/rem-ai/handoff/<slug>/`, y cada subagente responde con un bloque corto con el veredicto de cada resultado (regla `agent-handoff`). Así el agente principal delega con una referencia y no gasta contexto en informes completos.
 
 Antes de escribir código se acuerda con el usuario qué debe ser cierto al terminar: una lista corta de resultados observables (`O1`, `O2`…), cada uno con su verificación ejecutable, más las restricciones y lo que queda fuera de alcance. El plan, los tests, la revisión y la PR se refieren a esos resultados, y el cambio solo se da por terminado cuando `outcome-verifier` demuestra cada uno con evidencia (tests, comandos, peticiones reales), no porque el código "parezca correcto". ODD se combina con TDD (`/tdd-cycle`): los resultados dicen *qué* debe cumplirse y TDD, *cómo* llegar en pasos pequeños.
 
