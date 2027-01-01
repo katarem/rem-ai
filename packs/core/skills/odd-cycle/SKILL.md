@@ -32,7 +32,7 @@ El trabajo se define por lo que debe ser cierto al terminar (resultados), no por
 - La lista acordada es el contrato del cambio: el plan, los tests, la revisión y la PR se refieren a ella por sus identificadores.
 
 ## 3. Planificar
-- Guarda el plan (regla `agent-handoff`): en engram con `topic_key` `plan/<slug>` (`mem_search`; si existe, `mem_update`; si no, `mem_save`) o, sin engram, en `<handoff>/plan.md`. Es la referencia que leen `outcome-verifier`, `code-reviewer` y cualquier subagente al que delegues.
+- Guarda el plan (regla `agent-handoff`): en `<handoff>/plan.md`. Es la referencia que leen `outcome-verifier`, `code-reviewer` y cualquier subagente al que delegues.
 - Escríbelo tú si el diseño es evidente con lo que ya sabes del código. Delega en `architect`, pasándole la tabla de resultados acordada, solo si hay que explorar muchos módulos o código desconocido, o comparar alternativas de diseño.
 - Formato:
 

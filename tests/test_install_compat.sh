@@ -1,5 +1,4 @@
 # O10: scripts/install.sh keeps its interface on the real repository and writes a manifest.
-# PATH is restricted so the `claude` CLI is never invoked by the engram check.
 
 install_sh() {
   PATH=/usr/bin:/bin "$BASH" "$REPO_DIR/scripts/install.sh" "$@"
@@ -31,7 +30,6 @@ java-spring" "$(manifest_packs "$dest")" "pack lines"
   assert_file "$dest/agents/architect.md"
   assert_file "$dest/rules/core/language.md"
   assert_manifest_matches_files "$dest"
-  assert_contains "$ERR" "no se encuentra el CLI 'claude'"
 }
 
 test_install_compat_global_installs_into_home_claude() {

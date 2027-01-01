@@ -153,18 +153,6 @@ list_packs() {
   done
 }
 
-# check_engram: warns (without failing) when the engram MCP server is not available to core agents.
-check_engram() {
-  if ! command -v claude >/dev/null 2>&1; then
-    echo "Aviso: no se encuentra el CLI 'claude'; no se puede comprobar el servidor MCP 'engram'." >&2
-  elif ! (cd "$DEST/.." && claude mcp get engram) >/dev/null 2>&1; then
-    echo "Aviso: el servidor MCP 'engram' no está configurado (claude mcp add -s user engram -- engram mcp --tools=agent)." >&2
-  else
-    return 0
-  fi
-  echo "  Los agentes funcionarán sin memoria persistente: el detalle irá a ficheros de handoff (regla agent-handoff)." >&2
-}
-
 # --- manifest -----------------------------------------------------------------
 #
 # <dest>/.rem-ai-manifest is a sorted TSV file without timestamps, so reinstalling
@@ -616,9 +604,6 @@ Opciones:
   --link     Crea enlaces simbólicos en lugar de copiar (se actualizan con git pull).
   --force    Sobrescribe o elimina también ficheros existentes o modificados.
   --no-pull  En update, no descarga cambios del repositorio.
-
-El pack core recomienda el servidor MCP 'engram' para el handoff entre agentes;
-sin él, los agentes usan ficheros de handoff (regla agent-handoff).
 EOF
 }
 
@@ -687,12 +672,6 @@ cmd_install() {
   finish_dest
   print_summary
 
-  for pack in "${packs[@]}"; do
-    if [[ "$pack" == "core" ]]; then
-      check_engram
-      break
-    fi
-  done
 }
 
 # parse_target_args: shared parsing for update, uninstall and status.
