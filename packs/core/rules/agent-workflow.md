@@ -10,5 +10,5 @@
 - No delegues lo que vas a tener que releer entero ni tareas cortas: el subagente vuelve a cargar reglas, plan y ficheros antes de empezar.
 - Tras implementar, usa `outcome-verifier` para demostrar cada resultado contra la realidad y `code-reviewer` antes de abrir la PR; pueden ir en paralelo.
 - No des un cambio por terminado ni abras la PR con resultados `NO CUMPLIDO` o `NO VERIFICABLE`, salvo que el usuario lo acepte explícitamente.
-- Los subagentes no ven la conversación: al delegar, pásales el objetivo, la tarea concreta, los IDs de los resultados que cubre y la referencia al plan (`plan/<slug>` en engram o la ruta de `plan.md`), no el plan copiado. Delegación y respuestas siguen la regla `agent-handoff`.
+- Los subagentes no ven la conversación: al delegar, pásales el objetivo, la tarea concreta, los IDs de los resultados que cubre y la referencia al plan (la ruta de `plan.md`), no el plan copiado. Delegación y respuestas siguen la regla `agent-handoff`.
 - Si un subagente devuelve un resultado incompleto o dudoso, verifícalo antes de presentarlo como hecho.

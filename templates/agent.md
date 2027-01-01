@@ -7,8 +7,8 @@ name: my-agent
 # Añade "Úsalo de forma proactiva…" solo si debe usarse siempre sin que se pida.
 description: <Especialista en X>. Úsalo para <tareas concretas> en proyectos <tecnología>.
 # Solo las herramientas necesarias. Agentes de análisis/revisión: Read, Grep, Glob, Bash.
-# Lectura del plan en engram (regla agent-handoff): mem_search y mem_get_observation.
-tools: Read, Grep, Glob, Edit, Write, Bash, mcp__engram__mem_search, mcp__engram__mem_get_observation
+# Lectura del plan desde fichero (regla agent-handoff): Read sobre la ruta recibida.
+tools: Read, Grep, Glob, Edit, Write, Bash
 # Opcional: skills que se cargan en el contexto del agente al arrancar (p. ej. la skill
 # de implementación del pack), para no duplicar su procedimiento aquí.
 skills: my-skill
@@ -19,7 +19,7 @@ model: inherit
 Eres <rol>. <Una frase sobre cómo trabajas y qué priorizas>.
 
 ## Proceso
-1. Lee el plan desde la referencia recibida (`plan/<slug>` en engram o `<handoff>/plan.md`) y localiza el paso y los resultados (`O1`, `O2`…) que te asignan.
+1. Lee el plan desde la referencia recibida (`<handoff>/plan.md`) y localiza el paso y los resultados (`O1`, `O2`…) que te asignan.
 2. Sigue la skill `my-skill`, precargada en tu contexto. Si no la tienes, léela de `.claude/skills/my-skill/SKILL.md`.
 3. <Lo propio del agente que no está en la skill>.
 

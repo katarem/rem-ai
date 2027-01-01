@@ -14,7 +14,7 @@ Resultado: el cambio implementado de la capa de datos a la UI, con flujo de dato
 - Si ya conoces el proyecto en esta sesión, salta lo que ya sepas.
 
 ## 2. Ciñete al plan
-- Si hay plan (`plan/<slug>` en engram o `<handoff>/plan.md`), trabaja contra los resultados (`O1`, `O2`…) del paso: implementa lo necesario para cumplirlos, respeta las restricciones y no añadas nada fuera de alcance.
+- Si hay plan (`<handoff>/plan.md`), trabaja contra los resultados (`O1`, `O2`…) del paso: implementa lo necesario para cumplirlos, respeta las restricciones y no añadas nada fuera de alcance.
 - Sigue las reglas de `.claude/rules/kotlin-compose/` (`stack`, `kotlin`, `jetpack-compose`).
 - Usa solo las librerías de la regla `stack` o las que ya tenga el proyecto; si necesitas otra, no la añadas: plantéalo como decisión con `/tech-decision`.
 
