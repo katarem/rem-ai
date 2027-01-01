@@ -16,7 +16,7 @@ El flujo sigue Outcome-Driven Development (skill `/odd-cycle`): los resultados a
 
 ## 3. Implementación
 - Delega cada paso del plan en el agente especialista de la tecnología (`spring-backend-dev`, `android-compose-dev`, `frontend-dev`…), o implementa tú si no hay especialista.
-- Pasa el plan completo, el paso concreto a ejecutar, los resultados que persigue ese paso, las restricciones y lo que queda fuera de alcance.
+- Pasa la referencia al plan (`plan/<slug>` en engram o `<handoff>/plan.md`), el paso concreto a ejecutar, los IDs de los resultados que persigue ese paso, las restricciones y lo que queda fuera de alcance. No copies el plan.
 - Pasos independientes (p. ej. backend y frontend) pueden ir en paralelo.
 - Si aparece un resultado nuevo o alguno deja de tener sentido, acuérdalo con el usuario y actualiza la tabla.
 
@@ -25,7 +25,7 @@ El flujo sigue Outcome-Driven Development (skill `/odd-cycle`): los resultados a
 - La suite debe pasar. Si falla, vuelve al paso 3 con el error concreto.
 
 ## 5. Verificación de resultados
-- Delega en `outcome-verifier` con la tabla de resultados y las restricciones.
+- Delega en `outcome-verifier` con la tabla de resultados, las restricciones y la salida de `test-engineer` (la suite ya ejecutada), para que no la repita.
 - Por cada resultado `NO CUMPLIDO`, vuelve al paso 3 con la evidencia. Por cada `NO VERIFICABLE`, añade una verificación ejecutable (paso 4) o acuerda con el usuario cómo verificarlo.
 - No sigas hasta que todos estén `CUMPLIDO` o el usuario acepte explícitamente los pendientes.
 
